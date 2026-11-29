@@ -47,23 +47,15 @@ if (!empty($imageUrl) && str_starts_with($imageUrl, 'data:image/')) {
 }
 
 // 2. Check if physical local file exists on disk
-$possiblePaths = [
-    POS_UPLOADS_DIR . '/' . basename($imageUrl),
-    'F:/XAMPP/htdocs/noahvelle/backend/' . ltrim($imageUrl, '/'),
-    'F:/XAMPP/htdocs/noahvelle/' . ltrim($imageUrl, '/'),
-    __DIR__ . '/../../' . ltrim($imageUrl, '/')
-];
-
-foreach ($possiblePaths as $path) {
-    if (!empty($imageUrl) && file_exists($path) && !is_dir($path)) {
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mime = finfo_file($finfo, $path);
-        finfo_close($finfo);
-        header("Content-Type: " . ($mime ?: 'image/jpeg'));
-        header("Cache-Control: public, max-age=86400");
-        readfile($path);
-        exit();
-    }
+$localFilePath = find_local_image_file($imageUrl);
+if ($localFilePath) {
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime = finfo_file($finfo, $localFilePath);
+    finfo_close($finfo);
+    header("Content-Type: " . ($mime ?: 'image/jpeg'));
+    header("Cache-Control: public, max-age=86400");
+    readfile($localFilePath);
+    exit();
 }
 
 // 3. Check if external direct image URL
