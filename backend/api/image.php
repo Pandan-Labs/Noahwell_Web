@@ -66,8 +66,8 @@ foreach ($possiblePaths as $path) {
     }
 }
 
-// 3. Check if external URL
-if (!empty($imageUrl) && filter_var($imageUrl, FILTER_VALIDATE_URL)) {
+// 3. Check if external direct image URL
+if (!empty($imageUrl) && is_valid_image_url($imageUrl)) {
     header("Location: " . $imageUrl);
     exit();
 }

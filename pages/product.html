@@ -530,12 +530,16 @@
       if (activeImg && galleryPhotos.length) {
         activeImg.src = galleryPhotos[0];
         activeImg.alt = `${product.name} primary atelier view`;
+        activeImg.onerror = function () {
+          this.onerror = null;
+          this.src = 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80';
+        };
       }
 
       if (thumbsContainer) {
         thumbsContainer.innerHTML = galleryPhotos.map((url, idx) => `
           <button class="pdp-thumb-btn ${idx === 0 ? 'active' : ''}" data-index="${idx}" aria-label="View photo ${idx + 1}" type="button">
-            <img src="${url}" alt="${product.name} angle ${idx + 1}" loading="lazy" />
+            <img src="${url}" alt="${product.name} angle ${idx + 1}" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80';" />
           </button>
         `).join('');
 

@@ -50,20 +50,56 @@ function get_editorial_photos() {
     ];
 }
 
+/**
+ * Validates whether a URL points directly to an image resource rather than an HTML webpage
+ */
+function is_valid_image_url($url) {
+    if (empty($url) || !filter_var($url, FILTER_VALIDATE_URL)) {
+        return false;
+    }
+    
+    // Check file extension in URL path
+    $path = parse_url($url, PHP_URL_PATH) ?? '';
+    $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    $validExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'avif'];
+    if (in_array($ext, $validExts)) {
+        return true;
+    }
+
+    // Known image delivery networks and CDNs
+    $host = strtolower(parse_url($url, PHP_URL_HOST) ?? '');
+    if (str_contains($host, 'images.unsplash.com') ||
+        str_contains($host, 'res.cloudinary.com') ||
+        str_contains($host, 'imgix.net') ||
+        str_contains($host, 'shopify.com') ||
+        str_contains($host, 'fastly.net') ||
+        str_contains($host, 'cloudfront.net')) {
+        return true;
+    }
+
+    return false;
+}
+
 function resolve_product_images($productId, $productName = '', $categoryName = '', $rawImageUrl = '') {
-    // 1. External URL
-    if (!empty($rawImageUrl) && filter_var($rawImageUrl, FILTER_VALIDATE_URL)) {
+    // 1. External URL - only if it is an actual image resource
+    if (is_valid_image_url($rawImageUrl)) {
         return [
             'image' => $rawImageUrl,
             'hover_image' => $rawImageUrl
         ];
     }
 
-    // 2. Local file on disk
+    // 2. Local file on disk (checked in POS uploads and Web uploads)
+    $cleanPath = ltrim($rawImageUrl, '/');
     $possibleLocalPaths = [
         POS_UPLOADS_DIR . '/' . basename($rawImageUrl),
-        'F:/XAMPP/htdocs/noahvelle/backend/' . ltrim($rawImageUrl, '/'),
-        'F:/XAMPP/htdocs/noahvelle/' . ltrim($rawImageUrl, '/')
+        POS_UPLOADS_DIR . '/' . $cleanPath,
+        'F:/XAMPP/htdocs/noahvelle/backend/' . $cleanPath,
+        'F:/XAMPP/htdocs/noahvelle/' . $cleanPath,
+        'F:/XAMPP/htdocs/Noahwell_Web/' . $cleanPath,
+        'F:/XAMPP/htdocs/Noahwell_Web/uploads/products/' . basename($rawImageUrl),
+        'F:/XAMPP/htdocs/noahwell_web/' . $cleanPath,
+        __DIR__ . '/../../' . $cleanPath
     ];
 
     foreach ($possibleLocalPaths as $p) {
@@ -76,7 +112,7 @@ function resolve_product_images($productId, $productName = '', $categoryName = '
         }
     }
 
-    // 3. Category Editorial Photos
+    // 3. Fallback: Curated Category Editorial Photos
     $pools = get_editorial_photos();
     $catLower = strtolower($categoryName);
     $nameLower = strtolower($productName);

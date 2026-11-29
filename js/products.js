@@ -617,8 +617,8 @@
             </svg>
           </button>
           <a href="${productUrl}" class="product-img-wrap product-card-image-wrap" aria-label="View ${product.name} details">
-            <img class="product-img-main product-card-img" src="${product.image}" alt="${product.name}" loading="lazy" />
-            <img class="product-img-hover product-card-img-hover" src="${product.hoverImage}" alt="${product.name} alternate view" loading="lazy" />
+            <img class="product-img-main product-card-img" src="${product.image}" alt="${product.name}" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80';" />
+            <img class="product-img-hover product-card-img-hover" src="${product.hoverImage}" alt="${product.name} alternate view" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=800&q=80';" />
           </a>
           <div class="product-card-actions">
             <button class="quick-view-btn" type="button" onclick="event.stopPropagation(); event.preventDefault(); window.openQuickView && window.openQuickView(${product.id})">
