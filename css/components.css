@@ -549,6 +549,8 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
+  display: block;
+  text-decoration: none;
 }
 
 /* Base image */
@@ -695,26 +697,28 @@
 
 .product-card-actions .quick-view-btn {
   width: 100%;
-  padding: 10px 14px;
+  padding: 12px 16px;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--color-soft-black, #1A1A1A);
-  border: 1px solid rgba(232, 224, 213, 0.8);
+  border: 1px solid rgba(232, 224, 213, 0.85);
   font-family: var(--font-body, 'Jost', sans-serif);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   cursor: pointer;
   text-align: center;
-  transition: all 0.2s ease;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
 }
 
 .product-card-actions .quick-view-btn:hover {
   background: var(--color-soft-black, #1A1A1A);
   color: var(--color-white, #FFFFFF);
   border-color: var(--color-soft-black, #1A1A1A);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
 }
 
 .product-card-actions .add-to-cart-btn,
@@ -771,6 +775,14 @@
   line-height: 1.35;
   margin: 0 0 6px;
   transition: color 0.2s ease;
+}
+
+.product-name a,
+.product-title a,
+.product-card-title a {
+  color: inherit;
+  text-decoration: none;
+  display: block;
 }
 
 .product-card:hover .product-name,
@@ -842,7 +854,6 @@
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
-    gap: 4px;
     display: flex;
     flex-direction: column;
     z-index: 10;
@@ -850,19 +861,20 @@
 
   .product-card-actions .quick-view-btn {
     width: 100%;
-    height: 30px;
-    padding: 4px 6px;
-    font-size: 9.5px;
-    letter-spacing: 0.12em;
+    height: 36px;
+    padding: 6px 10px;
+    font-size: 10px;
+    letter-spacing: 0.14em;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.95);
     color: var(--color-soft-black, #1A1A1A);
     border: 1px solid rgba(232, 224, 213, 0.9);
-    border-radius: 1px;
+    border-radius: 2px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   }
 
   .product-card-actions .add-to-cart-btn,
@@ -1038,17 +1050,20 @@
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background-color: rgba(26, 26, 26, 0.5);
+  background-color: rgba(26, 26, 26, 0.65);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-lg);
+  padding: var(--space-lg, 24px);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity var(--transition-base), visibility var(--transition-base);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  transition: opacity var(--transition-base, 0.3s ease), visibility var(--transition-base, 0.3s ease);
 }
 
 .modal-overlay.open,
@@ -1061,13 +1076,19 @@
 
 .modal {
   position: relative;
-  background-color: var(--color-white);
+  background-color: var(--color-white, #FFFFFF);
   max-width: 900px;
   width: 100%;
+  min-width: 0;
   max-height: 90vh;
+  margin: auto;
   overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  border-radius: 3px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
   transform: translateY(20px);
-  transition: transform var(--transition-base);
+  transition: transform var(--transition-base, 0.3s ease);
 }
 
 .modal-overlay.open .modal,
@@ -1078,30 +1099,66 @@
 
 .modal-close {
   position: absolute;
-  top: var(--space-md);
-  right: var(--space-md);
-  z-index: 10;
+  top: 14px;
+  right: 14px;
+  z-index: 50;
   width: 36px;
   height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-warm-white);
-  border: none;
+  background-color: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--color-beige, #E8E0D5);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   cursor: pointer;
-  transition: background-color var(--transition-base);
+  transition: all var(--transition-base, 0.2s ease);
   border-radius: 50%;
 }
 
 .modal-close:hover {
-  background-color: var(--color-beige);
+  background-color: var(--color-soft-black, #1A1A1A);
+  color: var(--color-white, #FFFFFF);
+  border-color: var(--color-soft-black, #1A1A1A);
 }
 
 .modal-close svg {
   width: 16px;
   height: 16px;
-  stroke: var(--color-charcoal);
+  stroke: currentColor;
   stroke-width: 2;
+}
+
+@media (max-width: 768px) {
+  .modal-overlay {
+    padding: 16px 12px;
+  }
+
+  .modal,
+  .quick-view-modal {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    max-height: calc(100vh - 32px);
+    margin: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-overlay {
+    padding: 10px 8px;
+  }
+
+  .modal,
+  .quick-view-modal {
+    max-height: calc(100vh - 20px);
+  }
+
+  .modal-close {
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+  }
 }
 
 /* ============================================================
@@ -1746,7 +1803,9 @@
 
 .holiday-sparkle {
   color: #D4AF37;
-  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   animation: holidaySparkle 2.6s ease-in-out infinite alternate;
 }
 
@@ -1806,9 +1865,17 @@
 }
 
 .festive-snow-toggle .snow-toggle-icon {
-  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   color: #8B7355;
-  transition: transform 0.4s ease;
+  transition: transform 0.4s ease, color 0.4s ease;
+}
+
+.festive-snow-toggle .snow-toggle-icon svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
 }
 
 .festive-snow-toggle:hover .snow-toggle-icon {
