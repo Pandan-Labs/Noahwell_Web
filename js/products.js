@@ -660,4 +660,96 @@
     container.innerHTML = productList.map(p => window.renderProductCard(p, isSlider)).join('');
   };
 
+  // --------------------------------------------------------------------------
+  // LIVE POS INTEGRATION BRIDGE (noahvellepandan_pos Database)
+  // --------------------------------------------------------------------------
+  window.liveProductsLoaded = false;
+
+  window.loadLiveProducts = async function (category = '') {
+    if (!window.NoahvelleAPI || typeof window.NoahvelleAPI.getProducts !== 'function') {
+      return PRODUCTS;
+    }
+
+    try {
+      const params = category ? { category } : { limit: 100 };
+      const res = await window.NoahvelleAPI.getProducts(params);
+
+      if (res && res.status === 'success' && Array.isArray(res.data) && res.data.length > 0) {
+        const apiBase = (window.NoahvelleAPI && window.NoahvelleAPI.BASE_URL) ? window.NoahvelleAPI.BASE_URL : 'backend/api/';
+
+        const liveList = res.data.map(p => {
+          const rawCat = (p.category || '').toLowerCase();
+          const catSlug = p.category_slug || 'women';
+
+          // Generate comprehensive category tags
+          const tags = [catSlug, 'women', 'all', 'live-pos'];
+          if (rawCat.includes('top')) tags.push('tops', 'top');
+          if (rawCat.includes('shirt')) tags.push('shirts', 'shirt', 'tops');
+          if (rawCat.includes('dress')) tags.push('dresses', 'dress');
+          if (rawCat.includes('skirt')) tags.push('skirts', 'skirt', 'bottoms');
+          if (rawCat.includes('pant')) tags.push('pants', 'pant', 'bottoms');
+          if (rawCat.includes('bag')) tags.push('bags', 'bag', 'accessories');
+
+          let photo = p.image || `${apiBase}image.php?id=${p.id}`;
+          if (photo.startsWith('backend/api/')) {
+            photo = `${apiBase.replace(/backend\/api\/$/, '')}${photo}`;
+          }
+          let hoverPhoto = p.hover_image || photo;
+          if (hoverPhoto.startsWith('backend/api/')) {
+            hoverPhoto = `${apiBase.replace(/backend\/api\/$/, '')}${hoverPhoto}`;
+          }
+
+          return {
+            id: p.id,
+            name: p.name,
+            category: catSlug,
+            subcategory: p.category || 'Atelier Collection',
+            brand: p.brand || 'NOAHVELLE',
+            price: Number(p.price) || 0,
+            oldPrice: p.old_price ? Number(p.old_price) : null,
+            isOnSale: Boolean(p.old_price && p.old_price > p.price),
+            discountPercent: p.old_price ? Math.round((1 - p.price / p.old_price) * 100) : 0,
+            isNew: false,
+            isFeatured: true,
+            isBestSeller: false,
+            rating: Number(p.rating) || 5.0,
+            reviewCount: Number(p.reviews_count) || 0,
+            sizes: Array.isArray(p.sizes) && p.sizes.length > 0 ? p.sizes : ['UK 8', 'UK 10', 'UK 12', 'UK 14'],
+            colors: Array.isArray(p.colors) && p.colors.length > 0 ? p.colors : ['Champagne', 'Noir', 'Ivory'],
+            description: p.description || 'Impeccably tailored garment crafted with luxurious textiles and signature Noahvelle craftsmanship.',
+            image: photo,
+            hoverImage: hoverPhoto,
+            inStock: p.in_stock !== false,
+            totalStock: p.total_stock,
+            variations: p.variations || [],
+            tags: tags
+          };
+        });
+
+        window.LIVE_PRODUCTS = liveList;
+
+        // Replace dummy products with live POS products
+        PRODUCTS.length = 0;
+        liveList.forEach(lp => PRODUCTS.push(lp));
+        window.PRODUCTS = PRODUCTS;
+        window.products = PRODUCTS;
+
+        window.liveProductsLoaded = true;
+        const loadEvent = new CustomEvent('noahvelle:products-loaded', { detail: liveList });
+        document.dispatchEvent(loadEvent);
+        window.dispatchEvent(loadEvent);
+        return liveList;
+      }
+    } catch (err) {
+      console.warn('[Noahvelle] Could not sync with live POS database:', err);
+    }
+
+    return PRODUCTS;
+  };
+
+  // Trigger live POS sync immediately so network request runs in parallel with DOM parsing
+  if (typeof window !== 'undefined') {
+    window.loadLiveProducts();
+  }
+
 })();
